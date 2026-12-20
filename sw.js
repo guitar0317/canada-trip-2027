@@ -1,4 +1,4 @@
-const CACHE="canada-trip-v3";
+const CACHE="canada-trip-v4";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest","./icon.svg"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
@@ -10,10 +10,8 @@ self.addEventListener("fetch",e=>{
 self.addEventListener("push",e=>{
   let d={title:"加拿大行程已更新",body:"行程有異動，點開看最新版",tag:"canada-trip-update",url:"https://guitar0317.github.io/canada-trip-2027/"};
   try{Object.assign(d,e.data.json());}catch(_){}
-  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
-    if(cs.some(c=>c.visibilityState==="visible")) return; // 前景開著只靠頁面橫幅
-    return self.registration.showNotification(d.title,{body:d.body,tag:d.tag,icon:"icon.svg",data:{url:d.url}});
-  }));
+  // iOS userVisibleOnly：每則推播都必須顯示通知，抑制會累積 silent push 導致訂閱被移除
+  e.waitUntil(self.registration.showNotification(d.title,{body:d.body,tag:d.tag,icon:"icon.svg",data:{url:d.url}}));
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();

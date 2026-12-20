@@ -3428,5 +3428,33 @@ renderGeoStatus();
 renderPlacePicker();
 loadData(); /* no auto-locate: GPS only when the reader taps the icon */
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></body>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script><script>
+(function(){
+  var WORKER="https://canada-trip-push.guitar0317.workers.dev";
+  var VAPID="BIGb5O7W3_3yRuXFuogwm2_wgz8o9yhhfhboBnM9pvdMMNZRsk9LWlo_tdrUVrjxWeVoqKsNJXW5Ty1W_uCF1YQ";
+  function b64uDec(str){var pad="=".repeat((4-str.length%4)%4);var b=atob((str+pad).replace(/-/g,"+").replace(/_/g,"/"));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+  var btn=document.createElement("button");
+  btn.style.cssText="position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #0b3d5c;background:#0b3d5c;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer";
+  document.body.appendChild(btn);
+  function setLabel(t){btn.textContent=t;}
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){setLabel("此裝置不支援通知");btn.disabled=true;return;}
+  var reg=null,sub=null;
+  function refresh(){setLabel(sub?"關閉行程更新通知":"開啟行程更新通知");}
+  navigator.serviceWorker.ready.then(function(r){reg=r;return r.pushManager.getSubscription();}).then(function(s){sub=s;refresh();}).catch(function(){setLabel("通知不可用");});
+  btn.onclick=function(){
+    if(sub){
+      var ep=sub.endpoint;
+      sub.unsubscribe().then(function(){return fetch(WORKER+"/unsubscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:ep})});}).then(function(){sub=null;refresh();alert("已關閉行程更新通知");}).catch(function(){alert("關閉失敗，請再試一次");});
+      return;
+    }
+    Notification.requestPermission().then(function(p){
+      if(p!=="granted"){alert("通知未授權，請在瀏覽器設定允許通知；iPhone 請先加入主畫面再從圖示開啟");return;}
+      return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uDec(VAPID)}).then(function(s){
+        sub=s;
+        return fetch(WORKER+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(s)}).then(function(){refresh();alert("已開啟行程更新通知");});
+      });
+    }).catch(function(e){alert("開啟通知失敗："+e.message);});
+  };
+})();
+</script></body>
 </html>

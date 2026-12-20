@@ -3456,33 +3456,5 @@ loadData(); /* no auto-locate: GPS only when the reader taps the icon */
     }).catch(function(e){alert("開啟通知失敗："+e.message);});
   };
 })();
-</script><script>
-(function(){
-  var SHEET="1kPZ5ZCuLVClIrYioQjqiyli-lSvwWMRtaUtfkdbTp9s";
-  var baseline=null;
-  function fetchVersion(){
-    var cb="verCb"+Date.now();
-    return new Promise(function(resolve){
-      var sc=document.createElement("script");
-      var done=false;
-      window[cb]=function(resp){done=true;try{var rows=resp.table.rows;for(var i=0;i<rows.length;i++){var c=rows[i].c;if(c&&c[1]&&typeof c[1].v==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(c[1].v)){resolve(c[1].v);return;}}}catch(e){}resolve(null);};
-      sc.src="https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:json;responseHandler:"+cb+"&headers=0&sheet="+encodeURIComponent("說明")+"&_="+Date.now();
-      sc.onerror=function(){if(!done)resolve(null);};
-      document.head.appendChild(sc);
-      setTimeout(function(){if(!done)resolve(null);},8000);
-    });
-  }
-  function check(){
-    fetchVersion().then(function(v){
-      if(!v)return;
-      if(baseline===null){baseline=v;return;}
-      if(v>baseline){location.reload();}
-    });
-  }
-  check();
-  setInterval(check,20000);
-  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check();});
-  window.addEventListener("focus",check);
-})();
 </script></body>
 </html>

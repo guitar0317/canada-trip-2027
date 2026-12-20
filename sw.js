@@ -1,4 +1,4 @@
-const CACHE="canada-trip-v4";
+const CACHE="canada-trip-v5";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest","./icon.svg"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
@@ -17,7 +17,7 @@ self.addEventListener("notificationclick",e=>{
   e.notification.close();
   const url=(e.notification.data&&e.notification.data.url)||"https://guitar0317.github.io/canada-trip-2027/";
   e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
-    for(const c of cs){if(c.url.startsWith("https://guitar0317.github.io/canada-trip-2027")){return c.focus();}}
+    for(const c of cs){if(c.url.startsWith("https://guitar0317.github.io/canada-trip-2027")){return c.navigate(url+"?v="+Date.now()).then(n=>n&&n.focus());}}
     return clients.openWindow(url);
   }));
 });

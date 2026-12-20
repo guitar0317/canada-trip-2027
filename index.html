@@ -2084,7 +2084,7 @@ function downloadOfflineHtml(){
       '<meta name="viewport" content="width=device-width, initial-scale=1">'+
       "<title>加拿大旅程 2027 行程表（離線版）</title>"+
       "<style>@page{margin:12mm}.print-stop{break-inside:avoid}</style></head>"+
-      '<body style="margin:0;background:#fff">'+sheet.outerHTML+"<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></body></html>";
+      '<body style="margin:0;background:#fff">'+sheet.outerHTML+"</body></html>";
     var url=URL.createObjectURL(
       new Blob([doc],{type:"text/html;charset=utf-8"}));
     var a=document.createElement("a");
@@ -3428,5 +3428,5 @@ renderGeoStatus();
 renderPlacePicker();
 loadData(); /* no auto-locate: GPS only when the reader taps the icon */
 </script>
-</body>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></body>
 </html>

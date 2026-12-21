@@ -3680,6 +3680,16 @@ loadData(); /* no auto-locate: GPS only when the reader taps the icon */
   var btn=document.createElement("button");
   btn.style.cssText="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #0b3d5c;background:#0b3d5c;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer";
   document.body.appendChild(btn);
+  var toTop=document.getElementById("toTopBtn");
+  function avoidNearBar(){
+    var bar=document.querySelector(".near-bar");
+    var show=bar && bar.offsetParent!==null && getComputedStyle(bar).display!=="none" && getComputedStyle(bar).visibility!=="hidden";
+    btn.style.bottom=show?"calc(88px + env(safe-area-inset-bottom,0px))":"calc(14px + env(safe-area-inset-bottom,0px))";
+    if(toTop) toTop.style.setProperty("bottom",show?"calc(158px + env(safe-area-inset-bottom,0px))":"calc(84px + env(safe-area-inset-bottom,0px))","important");
+  }
+  new MutationObserver(avoidNearBar).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
+  setInterval(avoidNearBar,800); avoidNearBar();
+
   function setLabel(t){btn.textContent=t;}
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){setLabel("此裝置不支援通知");btn.disabled=true;return;}
   var reg=null,sub=null;

@@ -3683,7 +3683,7 @@ loadData(); /* no auto-locate: GPS only when the reader taps the icon */
   var toTop=document.getElementById("toTopBtn");
   function avoidNearBar(){
     var bar=document.querySelector(".near-bar");
-    var show=bar && bar.offsetParent!==null && getComputedStyle(bar).display!=="none" && getComputedStyle(bar).visibility!=="hidden";
+    var show=bar && bar.classList.contains("show") && window.innerWidth<=920;
     btn.style.bottom=show?"calc(88px + env(safe-area-inset-bottom,0px))":"calc(14px + env(safe-area-inset-bottom,0px))";
     if(toTop) toTop.style.setProperty("bottom",show?"calc(158px + env(safe-area-inset-bottom,0px))":"calc(84px + env(safe-area-inset-bottom,0px))","important");
   }

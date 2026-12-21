@@ -224,6 +224,26 @@ aside.attrs{position:sticky;top:66px;max-height:calc(100vh - 82px);overflow:auto
 .near-bar button.near-close{background:transparent;color:inherit;opacity:.75;
   min-width:36px;min-height:36px;padding:4px;font-size:1rem;line-height:1}
 .near-bar button.near-close:hover,.near-bar button.near-close:focus-visible{opacity:1}
+/* ---------- back-to-top floating button ----------
+   Appears after scrolling past one screen (JS toggles .show);
+   lifts above the mobile near-bar while that bar is showing so
+   the two never overlap. */
+.to-top{position:fixed;right:16px;z-index:55;width:48px;height:48px;min-height:48px;
+  border:0;border-radius:50%;background:var(--pine2);color:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s,bottom .2s ease}
+.to-top.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;
+  transition:opacity .2s ease,transform .2s ease,bottom .2s ease}
+.to-top svg{width:24px;height:24px;flex:0 0 auto}
+.to-top:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+@media(prefers-color-scheme:dark){.to-top{color:#06281a}}
+@media(max-width:920px){
+  .near-bar.show~.to-top{
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+body.print-open .to-top{display:none}
 /* ---------- itinerary-updated banner (version-stamp polling) ---------- */
 .update-banner{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--amber-bg);
   color:var(--ink);border-bottom:1px solid var(--sel-line);box-shadow:var(--shadow);
@@ -463,7 +483,7 @@ body.print-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner{animation-duration:2.4s}.chev{transition:none}.update-banner{animation:none}
   .day .wx-sun,.day .wx-sun::before,.day .wx-cloud,.day .wx-drop,.day .wx-flake,
   .day .wx-fogband,.day .wx-flash,.geo-status.busy .geo-dot{animation:none !important}
-  .wx-slide{transition:none}}
+  .wx-slide{transition:none}.to-top{transition:none;transform:none}}
 </style>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -591,6 +611,8 @@ body.print-open{overflow:hidden}
   <button type="button" id="nearGo">看景點距離</button>
   <button type="button" id="nearClose" class="near-close" aria-label="關閉最近景點提示">✕</button>
 </div>
+
+<button type="button" class="to-top no-print" id="toTopBtn" aria-label="回到最上方" title="回到最上方"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <div id="printView" hidden role="dialog" aria-modal="true" aria-label="列印版行程表">
   <div class="print-toolbar no-print">
@@ -3626,6 +3648,26 @@ document.addEventListener("keydown",function(e){
 });
 document.getElementById("reloadBtn").addEventListener("click",loadData);
 document.getElementById("retryBtn").addEventListener("click",loadData);
+/* Back-to-top: show once scrolled past one screen, hide again
+   near the top; smooth-scroll home unless reduced motion. */
+(function(){
+  var btn=document.getElementById("toTopBtn"),ticking=false;
+  function update(){
+    ticking=false;
+    btn.classList.toggle("show",window.pageYOffset>window.innerHeight);
+  }
+  window.addEventListener("scroll",function(){
+    if(!ticking){ticking=true;window.requestAnimationFrame(update);}
+  },{passive:true});
+  window.addEventListener("resize",update);
+  btn.addEventListener("click",function(){
+    var reduce=window.matchMedia&&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduce)instantScrollTo(0);
+    else window.scrollTo({top:0,behavior:"smooth"});
+  });
+  update();
+})();
 renderGeoStatus();
 renderPlacePicker();
 loadData(); /* no auto-locate: GPS only when the reader taps the icon */

@@ -3678,7 +3678,7 @@ loadData(); /* no auto-locate: GPS only when the reader taps the icon */
   var VAPID="BIGb5O7W3_3yRuXFuogwm2_wgz8o9yhhfhboBnM9pvdMMNZRsk9LWlo_tdrUVrjxWeVoqKsNJXW5Ty1W_uCF1YQ";
   function b64uDec(str){var pad="=".repeat((4-str.length%4)%4);var b=atob((str+pad).replace(/-/g,"+").replace(/_/g,"/"));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
   var btn=document.createElement("button");
-  btn.style.cssText="position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #0b3d5c;background:#0b3d5c;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer";
+  btn.style.cssText="position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #0b3d5c;background:#0b3d5c;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer";
   document.body.appendChild(btn);
   function setLabel(t){btn.textContent=t;}
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){setLabel("此裝置不支援通知");btn.disabled=true;return;}

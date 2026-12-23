@@ -128,6 +128,14 @@ export default {
       const body = await req.json().catch(() => ({}));
       return json(await checkAndNotify(env, body.version || null));
     }
+    if (url.pathname === "/weather" && req.method === "GET") {
+      // Weather proxy: editor backend calls this with the webhook secret so
+      // Open-Meteo quota counts against this Worker's egress, not a shared one.
+      if (req.headers.get("x-webhook-secret") !== env.WEBHOOK_SECRET) return json({ error: "unauthorized" }, 401);
+      const upstream = "https://api.open-meteo.com/v1/forecast?" + url.searchParams.toString();
+      const res = await fetch(upstream);
+      return new Response(await res.text(), { status: res.status, headers: { "Content-Type": "application/json", ...CORS } });
+    }
     if (url.pathname === "/vapid-public") return json({ key: env.VAPID_PUBLIC });
     return json({ ok: true, service: "canada-trip-push" });
   },
